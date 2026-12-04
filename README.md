@@ -1,33 +1,48 @@
-# Introduction
+# Sync Microsoft Teams to the au2mator Help Database with PowerShell
 
-The au2mator Self-Service Portal offers a user-friendly interface for initiating processes with your Microsoft Automation Engines.
+A background PowerShell script for the **au2mator Self-Service Portal**: it reads your Microsoft 365 Teams through the Microsoft Graph API and writes them to the local au2mator help (staging) database, so the Teams services of the portal can offer current Teams in their forms.
 
-- <a href="https://au2mator.com/scorch-automation/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">System Center Orchestrator</a>
-- <a href="https://au2mator.com/azure-automation-self-service/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">Azure Automation</a>
-- <a href="https://au2mator.com/powershell-automation-self-service/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">Powershell</a>
-- System Center SMA
+## What it does
 
-Sync Teams with Graph API and au2mator Self-Service Portal
+- Reads the Teams of your Microsoft 365 tenant through the Microsoft Graph API.
+- Writes them into the table `Teams-TeamsList` of the au2mator help (staging) database and marks the entries with a status, so the portal forms show current data.
+- Writes a log file of every run.
 
+## How it works
 
-# Getting Started
+1. Run the script regularly, for example as a scheduled task on the au2mator server.
+2. It queries the Teams through the Microsoft Graph API.
+3. It syncs the result into the staging database (`Read-SqlTableData` / `Write-SqlTableData`).
+4. The Teams services of the portal read the Teams from this database.
 
-1.	<a href="https://click.au2mator.com/au2matorInstall/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">Install and Download au2mator Self-Service Portal</a>
+## Requirements
 
-2.	<a href="https://click.au2mator.com/StartWithPowerShell/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">Configure au2mator to run PowerShell Scripts</a>
+- au2mator Self-Service Portal with the PowerShell runner configured (see *Getting Started*).
+- PowerShell module: `SqlServer`.
+- Access to the **Microsoft Graph API** with an app registration in Microsoft Entra ID.
+- Stored credentials in the au2mator credential store (`Import-CliXml`), see the au2mator documentation on stored credentials.
+- An account or app with only the permissions this task needs. Follow least privilege.
 
-3.	Download and save this PowerShell Script to your au2mator Powershell Script Path
+## FAQ
 
-4. See all other Microsoft Teams Solutions in our <a href="http://www.au2mator.com/Microsoft-teams/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme">Showcase Gallery</a>
+**Do I need au2mator for this?** Yes. The script fills the au2mator help database that the Teams services of the portal use.
 
-5. See our <a href="https://au2mator.com/blog/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme">Blog</a> for more Details
+**Where do I adapt it?** In the variables at the top of the script (log path, staging server, staging database). Do not commit real credentials.
 
+**Where do I find more solutions like this?** In the [au2mator Showcase Gallery](https://www.au2mator.com/Microsoft-teams/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme) and in the [au2mator GitHub organization](https://github.com/au2mator).
 
+## Getting Started
 
-# Contribute
+1. [Install and download au2mator Self-Service Portal](https://click.au2mator.com/au2matorInstall/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme)
+2. [Configure au2mator to run PowerShell scripts](https://click.au2mator.com/StartWithPowerShell/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme)
+3. Download this PowerShell script and save it to your au2mator PowerShell script path.
 
-Feel free to add more Features and find/fix Bugs
+The au2mator Self-Service Portal starts processes in your Microsoft automation engines: [System Center Orchestrator](https://au2mator.com/scorch-automation/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme), [Azure Automation](https://au2mator.com/azure-automation-self-service/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme), [PowerShell](https://au2mator.com/powershell-automation-self-service/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme), and System Center SMA.
 
-<a href="https://au2mator.com/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme" target="_blank">www.au2mator.com</a>
+## Premier Services
 
-# Other Ressources
+au2mator is happy to support you with automation. More information: [au2mator.com/premier-services](https://au2mator.com/premier-services/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme)
+
+## Contribute
+
+Feel free to add features and find or fix bugs. [www.au2mator.com](https://au2mator.com/?utm_source=github&utm_medium=social&utm_campaign=M365_SyncTeams&utm_content=Readme)
