@@ -10,6 +10,7 @@
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (a2m_ variables, KeyVault/Stored/Other authentication, log levels, log cleanup)
 #       Request specific template parts (param block, au2mator Hook, Mail, Return value) are not used, because this is no service
+# v 2.1 Bugfixes: member role read from the function parameter, log texts
 #
 # Init Release: 18.05.2020
 # Last Update: 07.12.2026
@@ -278,7 +279,8 @@ Function Sync-Table_ChannelList ($Object, $TeamID) {
 Function Sync-Table_MemberList ($Object, $TeamID) {
     $Object | add-member -NotePropertyName TeamID -NotePropertyValue $TeamID
     $Object | add-member -NotePropertyName Status -NotePropertyValue "1"
-    if ($Member.roles -eq "Owner")
+    # Fix v2.1: use the function parameter instead of $Member from the caller scope
+    if ($Object.roles -eq "Owner")
     { $Object | add-member -NotePropertyName Role -NotePropertyValue "Owner" }
     else {
         $Object | add-member -NotePropertyName Role -NotePropertyValue "Member"
@@ -406,7 +408,8 @@ try {
         Reset-Deleted -TableName "Teams-ChannelList"
         Reset-Deleted -TableName "Teams-MemberList"
         foreach ($Team in $AllTeams) {
-            Write-au2matorLog -Type INFO -Text "Working with Teams: $($Team.DisplayName))"
+            # Fix v2.1: log text (stray bracket)
+            Write-au2matorLog -Type INFO -Text "Working with Teams: $($Team.DisplayName)"
             Sync-Table_TeamsList -Object $Team
 
 
@@ -415,14 +418,16 @@ try {
 
             $AllChannels = (Invoke-RestMethod -Headers $headers -Uri $URL -Method GET).value
             foreach ($Channel in $AllChannels) {
-                Write-au2matorLog -Type INFO -Text "Working with Channel: $($Channel.DisplayName))"
+                # Fix v2.1: log text (stray bracket)
+                Write-au2matorLog -Type INFO -Text "Working with Channel: $($Channel.DisplayName)"
                 Sync-Table_ChannelList -Object $Channel -TeamID $Team.ID
             }
 
             $URL = "https://graph.microsoft.com/v1.0/teams/$($Team.id)/members"
             $AllMembers = (Invoke-RestMethod -Headers $headers -Uri $URL -Method GET).value
             foreach ($Member in $AllMembers) {
-                Write-au2matorLog -Type INFO -Text "Working with User: $($Member.User))"
+                # Fix v2.1: log text (members have no .User property, stray bracket)
+                Write-au2matorLog -Type INFO -Text "Working with User: $($Member.displayName)"
                 Sync-Table_MemberList -Object $Member -TeamID $Team.ID
             }
 
